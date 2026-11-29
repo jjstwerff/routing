@@ -39,7 +39,8 @@ STREET_EPS = 10.0;     // metres — street centerline simplification tolerance
 // cross-package function (see `atag` above), so geometry crosses these boundaries as `LL`, never as JSON.
 struct LL { lat: float, lon: float }
 
-// Ensure the tile a FEATURE belongs in exists, and return its KEY.
+// Ensure the tile a FEATURE belongs in exists, and return a live place view (`-> &PTile?`, @PLN232)
+// into `idx` so callers append directly without a second `idx[key]` lookup or a whole-value copy (@C86).
 //
 // PLAN-SCALE §6f F3 — the tile is chosen from the feature's whole BBOX, not from its first vertex alone:
 // `layout_tier` picks the finest tier whose cells the bbox spans at most 2 of, and the feature is then
@@ -47,13 +48,7 @@ struct LL { lat: float, lon: float }
 // cell at its own tier, which is what makes a reader's one-cell window exact instead of a guess (see
 // `basemap::layout_tier`). Binning by the first vertex alone let a province border sit in a 500 m tile
 // and reach 50 cells out of it, and a paged reader had no way to know.
-//
-// ⚠ It returns a key, not the tile, and that is load-bearing: a whole-value bind COPIES a heap value
-// (loft C86), so a `-> PTile` version compiles, runs, creates every tile — and every append lands in the
-// copy. The first draft did exactly that and produced 1089 tiles holding 0 areas, 0 buildings, 0 labels:
-// a store that looks structurally right and is empty. Each caller re-reads `idx[key]`, which is a live
-// view into the store.
-fn ensure_tile(idx: hash<PTile[tkey]>, pts: vector<LL>) -> integer {
+fn ensure_tile(idx: hash<PTile[tkey]>, pts: vector<LL>) -> &PTile? {
   p0 = pts[0] ?? LL { lat: 0.0, lon: 0.0 };
   mnlo = to_fixed(p0.lon); mxlo = mnlo; mnla = to_fixed(p0.lat); mxla = mnla;
   for p in pts {
@@ -72,7 +67,7 @@ fn ensure_tile(idx: hash<PTile[tkey]>, pts: vector<LL>) -> integer {
   if idx[key] == null {
     idx += PTile { tkey: key, ox: origin(tx, cell), oy: origin(ty, cell), areas: [], buildings: [], lines: [], labels: [], pois: [] };
   }
-  key
+  idx[key]
 }
 
 fn ring_of(t: PTile, pts: vector<LL>) -> vector<Coord> {
@@ -85,7 +80,7 @@ fn ring_of(t: PTile, pts: vector<LL>) -> vector<Coord> {
 
 fn bin_area(idx: hash<PTile[tkey]>, cover: text, pts: vector<LL>, starts: vector<integer>) {
   if len(pts) < 3 { return; }
-  t = idx[ensure_tile(idx, pts)];
+  t = ensure_tile(idx, pts);
   if t != null {
     ps: vector<i32> = [];
     for st in starts { ps += [st as i32? ?? (0 as i32)]; }
@@ -95,13 +90,13 @@ fn bin_area(idx: hash<PTile[tkey]>, cover: text, pts: vector<LL>, starts: vector
 
 fn bin_building(idx: hash<PTile[tkey]>, name: text, pts: vector<LL>) {
   if len(pts) < 4 { return; }
-  t = idx[ensure_tile(idx, pts)];
+  t = ensure_tile(idx, pts);
   if t != null { t.buildings += [Building { name: name, ring: ring_of(t, pts) }]; }
 }
 
 fn bin_place(idx: hash<PTile[tkey]>, name: text, kind: text, rank: integer, at: LL) {
   if rank <= 0 || name == "" { return; }
-  t = idx[ensure_tile(idx, [at])];
+  t = ensure_tile(idx, [at]);
   if t != null { t.labels += [Label { name: name, kind: kind, rank: rank, line: ring_of(t, [at]) }]; }
 }
 
@@ -116,19 +111,19 @@ fn bin_street(idx: hash<PTile[tkey]>, label: text, pts: vector<LL>) {
   for j in 0..len(pts) { if keep[j] ?? false { kept += [pts[j] ?? p0]; } }
   // The SIMPLIFIED line decides the tier, because it is what gets stored and therefore what a reader
   // has to be able to find; the dropped vertices cannot extend it.
-  t = idx[ensure_tile(idx, kept)];
+  t = ensure_tile(idx, kept);
   if t != null { t.labels += [Label { name: label, kind: "street", rank: 0, line: ring_of(t, kept) }]; }
 }
 
 fn bin_line(idx: hash<PTile[tkey]>, kind: text, lname: text, pts: vector<LL>) {
   if kind == "" || len(pts) < 2 { return; }
-  t = idx[ensure_tile(idx, pts)];
+  t = ensure_tile(idx, pts);
   if t != null { t.lines += [Line { kind: kind, name: lname, geom: ring_of(t, pts) }]; }
 }
 
 fn bin_poi(idx: hash<PTile[tkey]>, kind: text, name: text, at: LL) {
   if kind == "" { return; }
-  t = idx[ensure_tile(idx, [at])];
+  t = ensure_tile(idx, [at]);
   if t != null { t.pois += [Poi { kind: kind, name: name, at: ring_of(t, [at])[0] ?? Coord { x: 0 as i32, y: 0 as i32 } }]; }
 }
 
@@ -466,8 +461,7 @@ fn seal_extents(idx: hash<PTile[tkey]>) {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 6 { println("usage: build_store <areas.json> <buildings.json> <places.json> <streets.json> <lines.json> <pois.json> [out.store]"); return; }
   out_path = a[6] ?? "";
 
@@ -509,14 +503,13 @@ fn main() {
   println("tiles={nt} areas={na} buildings={nb} labels={nl} lines={nln} pois={npo} | named_building={named_bld} A1_label={a1}");
 
   if out_path != "" {
-    // ⚠ Remove an existing image first. `store_persist_bind` BINDS to whatever is already at the path
-    // rather than replacing it, so regenerating over a previous run's file can report persist/load/verify
-    // all true and reload the OLD contents. That cost an hour here: a first draft wrote 1089 empty tiles
-    // (a C86 copy bug), and every corrected run afterwards kept reloading those empty tiles from the file
-    // the broken run had left behind — the fix looked like it had not worked.
+    // Remove an existing image first, so a write that fails cannot leave the previous run's file to be
+    // reloaded and verified as this one. `store_persist_copy` overwrites; the old `store_persist_bind`
+    // ADOPTED whatever was at the path, which cost an hour here once: every corrected run kept reloading
+    // the 1089 empty tiles a broken first draft had left behind.
     _ = delete(out_path);
     _ = delete("{out_path}.dschema");
-    ok = store_persist_bind(idx, out_path);
+    ok = store_persist_copy(idx, out_path);
     dst: hash<PTile[tkey]> = [];
     lok = store_load(dst, out_path);
     vok = store_verify(dst);

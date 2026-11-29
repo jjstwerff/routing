@@ -185,7 +185,7 @@ echo "  networks: $(grep -c '^[0-9]' "$nets") ways, $(grep -c '^R\t' "$nets") ro
 echo "== R4 generate =="
 if newer "$store" "$seq" && newer "$store" "$nets"; then echo "  block up to date"; else
   rm -f "$store" "$store.dschema"
-  time "$loft" --native-release --lib "$here/lib" "$here/tools/gen-tiles.loft" "$store" "$seq" "$nets" \
+  time "$loft" --ship --lib "$here/lib" "$here/tools/gen-tiles.loft" "$store" "$seq" "$nets" \
     || { echo "FAIL: gen-tiles"; exit 1; }
 fi
 echo "  block: $(du -h "$store" | cut -f1)"

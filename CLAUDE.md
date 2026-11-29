@@ -1,6 +1,6 @@
 # CLAUDE.md — working notes for agents on this repo
 
-**Kind:** guide · **Status:** current · **Last verified:** 2026-08-03 · **Owns:** how an agent works in this repo: what to read first, and what is expensive to get wrong
+**Kind:** guide · **Status:** stale — unverified since 2026-08-03 · **Last verified:** 2026-08-03 · **Owns:** how an agent works in this repo: what to read first, and what is expensive to get wrong
 
 `routing` is a bicycle/pedestrian route-matcher written in **loft** (a bespoke Rust-like language).
 It doubles as the **consumer test-bed** for loft, which is being given a formal language definition.

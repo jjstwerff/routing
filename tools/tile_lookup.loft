@@ -16,8 +16,7 @@
 use basemap::(PTile);
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: tile_lookup <layout.store> <tkey>"); return; }
 
   layout: hash<PTile[tkey]> = [];

@@ -34,8 +34,7 @@ fn fingerprint(ws: vector<Way>) -> Fp {
 fn same(a: Fp, b: Fp) -> boolean { a.ways == b.ways && a.coords == b.coords && a.mils == b.mils }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 1 { println("usage: corridor_scale_probe <roads.store> [copies]"); return; }
   copies = (a[1] ?? "2000") as integer ?? 2000;
 

@@ -79,7 +79,7 @@ elif ! "$here/tools/bake-heights.sh" "$out/$id.roads.store" "${TERRAIN_ZOOM:-12}
 fi
 
 step "3/8 names — street + place search index (PLAN-RESTORE R4)"
-"$loft" --native-release --lib "$here/lib" "$here/tools/gen-names.loft" \
+"$loft" --ship --lib "$here/lib" "$here/tools/gen-names.loft" \
   "$out/$id.names.store" "$work/$id.geojsonseq" "$work/$id.places.geojsonseq" \
   || die "gen-names"
 
@@ -91,7 +91,7 @@ step "3/8 names — street + place search index (PLAN-RESTORE R4)"
 # fallback: a region without one scans, which is the behaviour that shipped for a year. Failing the
 # whole refresh — and losing the roads and the base map with it — because an optimisation did not build
 # would be the wrong trade. It says so loudly instead, the way bake-heights does.
-if "$loft" --native-release --lib "$here/lib" "$here/tools/gen-names-index.loft" \
+if "$loft" --ship --lib "$here/lib" "$here/tools/gen-names-index.loft" \
      "$out/$id.names.store" "$out/$id"; then
   :
 else

@@ -33,9 +33,6 @@
 // ⚠ Regions carry a 0.10° MARGIN of their neighbours, so a feature in a margin band exists in two region
 // stores and will be written twice. The geometry is identical, so it draws identically; it costs bytes,
 // not correctness. Building from ONE country store avoids it and is preferred when one exists.
-//
-// Refuses an existing output: `store_persist_bind` ADOPTS an existing image, keeps the old contents and
-// still returns true (PLAN-SCALE §6f). Delete before regenerating.
 #cwd
 
 use basemap::(PTile, Area, Building, Line, Label, Poi, Coord,
@@ -117,14 +114,13 @@ fn seal_extents(idx: hash<PTile[tkey]>) {
   }
 }
 
-// The output tile for a source tile, created on demand. ⚠ Returns a KEY, not a PTile: a whole-value bind
-// COPIES a heap value (loft C86), so a `-> PTile` version creates every tile and every append lands in
-// the copy — `build_store.loft` paid an hour for that and left the warning.
-fn want_tile(dst: hash<PTile[tkey]>, tkey: integer, ox: integer, oy: integer) -> integer {
+// The output tile for a source tile, created on demand, returned as a live place view (`-> &PTile?`,
+// @PLN232) into `dst` so callers append directly without re-hashing `dst[tkey]` or copying (@C86).
+fn want_tile(dst: hash<PTile[tkey]>, tkey: integer, ox: integer, oy: integer) -> &PTile? {
   if dst[tkey] == null {
     dst += PTile { tkey: tkey, ox: ox, oy: oy, areas: [], buildings: [], lines: [], labels: [], pois: [] };
   }
-  tkey
+  dst[tkey]
 }
 
 // ⚠ AN OVERVIEW MUST BE RE-KEYED, or it inherits a grid built for a hundred times its density.
@@ -204,8 +200,7 @@ fn take_areas(src: PTile, dst: hash<PTile[tkey]>, zmax: integer, sc: float, mint
       }
       if len(g) >= 3 {
         pl = ring_place(g, src.ox, src.oy, mintier);
-        k = want_tile(dst, pl.key, pl.ox, pl.oy);
-        t = dst[k];
+        t = want_tile(dst, pl.key, pl.ox, pl.oy);
         if t != null { t.areas += [Area { cover: a.cover, ring: rebase(g, src.ox, src.oy, pl.ox, pl.oy), parts: newparts }]; }
         c.areas += 1; c.coords_in += len(a.ring); c.coords_out += len(g);
       }
@@ -219,8 +214,7 @@ fn take_lines(src: PTile, dst: hash<PTile[tkey]>, zmax: integer, sc: float, mint
       g = decimate(l.geom, src.ox, src.oy, sc);
       if len(g) >= 2 {
         pl = ring_place(g, src.ox, src.oy, mintier);
-        k = want_tile(dst, pl.key, pl.ox, pl.oy);
-        t = dst[k];
+        t = want_tile(dst, pl.key, pl.ox, pl.oy);
         if t != null { t.lines += [Line { kind: l.kind, name: l.name, geom: rebase(g, src.ox, src.oy, pl.ox, pl.oy) }]; }
         c.lines += 1; c.coords_in += len(l.geom); c.coords_out += len(g);
       }
@@ -235,8 +229,7 @@ fn take_labels(src: PTile, dst: hash<PTile[tkey]>, zmax: integer, mintier: integ
     if label_debut(lb.kind, lb.rank) <= zmax && len(lb.line) >= 1 {
       g: vector<Coord> = [Coord { x: lb.line[0].x, y: lb.line[0].y }];
       pl = ring_place(g, src.ox, src.oy, mintier);
-      k = want_tile(dst, pl.key, pl.ox, pl.oy);
-      t = dst[k];
+      t = want_tile(dst, pl.key, pl.ox, pl.oy);
       if t != null { t.labels += [Label { name: lb.name, kind: lb.kind, rank: lb.rank, line: rebase(g, src.ox, src.oy, pl.ox, pl.oy) }]; }
       c.labels += 1; c.coords_in += len(lb.line); c.coords_out += 1;
     }
@@ -248,8 +241,7 @@ fn take_pois(src: PTile, dst: hash<PTile[tkey]>, zmax: integer, mintier: integer
     if poi_debut(p.kind) <= zmax {
       pg: vector<Coord> = [Coord { x: p.at.x, y: p.at.y }];
       pl = ring_place(pg, src.ox, src.oy, mintier);
-      k = want_tile(dst, pl.key, pl.ox, pl.oy);
-      t = dst[k];
+      t = want_tile(dst, pl.key, pl.ox, pl.oy);
       pr = rebase(pg, src.ox, src.oy, pl.ox, pl.oy);
       if t != null { t.pois += [Poi { kind: p.kind, name: p.name, at: pr[0] ?? Coord { x: 0 as i32, y: 0 as i32 } }]; }
       c.pois += 1; c.coords_in += 1; c.coords_out += 1;
@@ -431,19 +423,13 @@ fn other_at(ends: hash<EndPt[k]>, runs: vector<Run>, x: integer, y: integer, cls
 }
 
 fn main() {
-  argv: vector<text> = [];
-  for av in arguments() { argv += [av]; }
+  argv = arguments();
   if len(argv) < 4 { println("usage: build_overview <base.store> <roads.store> <out.store> <zmax> [mintier]"); return; }
   base_path = argv[0] ?? ""; roads_path = argv[1] ?? ""; out_path = argv[2] ?? "";
   zmax = argv[3] as integer ?? 10;
   // The FLOOR tier for the output grid — see `place_of`. 2 is a 0.32-degree cell, which puts a country in
   // a few hundred tiles instead of tens of thousands.
   mintier = argv[4] as integer ?? 2;
-
-  if file(out_path).exists() {
-    println("#PERSIST FAIL {out_path} already exists — store_persist_bind would keep the OLD image and report success. Remove it first.");
-    return;
-  }
 
   // One pixel at `zmax`, in metres on the ground: the tolerance at which decimation is INVISIBLE, which
   // is the property that makes the handover to the detailed blocks unseeable rather than blended.
@@ -500,8 +486,8 @@ fn main() {
       cls = r0.cls;
       chain = r0.chain;         // the route this chain belongs to — 0 for a spine class
       cx: vector<integer> = []; cy: vector<integer> = [];
-      for xv in r0.xs { cx += [xv]; }
-      for yv in r0.ys { cy += [yv]; }
+      for xv in r0?.xs { cx += [xv]; }
+      for yv in r0?.ys { cy += [yv]; }
       // Grow the chain at BOTH ends. A run is picked up in tile order, so it is usually somewhere in the
       // middle of a road: extending only the tail would capture half of it and leave the other half to
       // start a second chain, which is the fragmentation this whole step exists to remove.
@@ -570,8 +556,7 @@ fn main() {
       }
       g = decimate(ring, ox, oy, sc);
       if len(g) >= 2 {
-        k2 = want_tile(out, key, ox, oy);
-        t2 = out[k2];
+        t2 = want_tile(out, key, ox, oy);
         if t2 != null { t2.lines += [Line { kind: spine_kind(cls), name: "", geom: g }]; }
         c.spine += 1; c.spine_coords += len(g);
       }
@@ -582,7 +567,7 @@ fn main() {
   println("#O spine: {nways} ways -> {chains} chains -> {c.spine} lines, {c.spine_coords} coords");
 
   seal_extents(out);
-  ok = store_persist_bind(out, out_path);
+  ok = store_persist_copy(out, out_path);
   dst: hash<PTile[tkey]> = [];
   lok = store_load(dst, out_path);
   vok = store_verify(dst);

@@ -32,8 +32,7 @@ fn show(tag: text, s: Shape) {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: paged_probe <layout.store> <roads.store>"); return; }
   layout_path = a[0] ?? "";
   roads_path = a[1] ?? "";

@@ -36,7 +36,7 @@ const loft = process.env.LOFT_BIN || 'loft';
 // genuinely needed was reported CURRENT. Over-covering is harmless (a false STALE costs a rebuild);
 // under-covering is the silent direction this check exists to close.
 const KERNEL_SRC_DIRS = ['lib/routing_kernel/src', 'lib/map_kernel/src', 'lib/basemap/src',
-                         'lib/web/src', 'client'];
+                         'client'];
 
 function kernelSources(dir, out = []) {
   for (const e of readdirSync(join(repo, dir), { withFileTypes: true })) {

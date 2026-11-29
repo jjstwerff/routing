@@ -2,7 +2,7 @@
 
 # Getting loft out of the view path — the `expose` bridge and what it cost
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-03 · **Owns:** how JS reads the layout store straight from wasm memory, and the two bridge rules that cost a day
+**Kind:** reference · **Status:** stale — unverified since 2026-08-03 · **Last verified:** 2026-08-03 · **Owns:** how JS reads the layout store straight from wasm memory, and the two bridge rules that cost a day
 
 `PLAN-PERF` §4, §5, §7c, §7d, §7f and §7g. **loft does the ROUTE, JS does the MAP** — the layout
 store is view-only, `view` emits roads only, and JS reads the rest through @PLN105's `expose`

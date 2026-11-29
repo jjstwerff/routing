@@ -5,7 +5,7 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 # The overview ladder — opening the app on a whole country
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-04 · **Owns:** what it takes to open the app zoomed out on a whole country, and the level ladder that makes it cheap
+**Kind:** reference · **Status:** stale — unverified since 2026-08-04 · **Last verified:** 2026-08-04 · **Owns:** what it takes to open the app zoomed out on a whole country, and the level ladder that makes it cheap
 
 `PLAN-SCALE` §6i. What has to be true for a bare visit to draw a whole country in under a second —
 the unit of cost, the decimation rule, the level ladder, and the four rungs O0–O3 that built it.

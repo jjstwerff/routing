@@ -22,8 +22,7 @@ struct Pt  { const x: i32, const y: i32 }
 struct Rec { const id: integer, const a: i32, const b: i32, const pts: vector<Pt> }
 
 fn main() {
-  args: vector<text> = [];
-  for arg in arguments() { args += [arg]; }
+  args = arguments();
   path = args[0] ?? "";
   n = (args[1] ?? "") as integer ?? 20000;
   per = (args[2] ?? "") as integer ?? 8;
@@ -70,6 +69,6 @@ fn main() {
 
   recs = 0; coords = 0;
   for r in idx { recs += 1; coords += len(r.pts); }
-  ok = store_persist_bind(idx, path);
+  ok = store_persist_copy(idx, path);
   println("records {recs} coords {coords} persist {ok}");
 }

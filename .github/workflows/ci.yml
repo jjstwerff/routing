@@ -24,20 +24,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # loft builds with the mold linker; the test harnesses use `fuser` (psmisc)
-      # to free the server port, node (global WebSocket) for the WS clients, and
-      # wasmtime for the wasm parity gate.
-      - name: System deps (mold, psmisc)
+      # loft builds native binaries through the host C compiler (`cc`/`mold`) and
+      # wasm targets (`--native-wasm`, `--html`) through `clang` + `lld` + `wasi-libc`
+      # + `binaryen` (`wasm-opt`). The test harnesses use `fuser` (psmisc) to free
+      # the server port, node (global WebSocket) for the WS clients, and wasmtime
+      # for the wasm parity gate.
+      - name: System deps (mold, psmisc, clang, lld, wasi-libc, binaryen)
         run: |
           sudo apt-get update
-          sudo apt-get install -y mold psmisc
+          sudo apt-get install -y mold psmisc clang lld wasi-libc binaryen
+          sudo apt-get install -y libclang-rt-dev-wasm32 || true
 
       - name: Install wasmtime
         uses: bytecodealliance/actions/wasmtime/setup@v1
 
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-wasip2, wasm32-unknown-unknown
 
       - uses: actions/setup-node@v4
         with:
@@ -68,11 +69,12 @@ jobs:
         run: |
           cd /tmp/loft
           cargo build --release --bin loft
-          # loft --native-wasm links libloft.rlib built for wasip2 (no default features:
-          # mmap/threading aren't wasm-safe) — needed by the wasm client + `make test-wasm`.
-          cargo build --release --target wasm32-wasip2 --lib --no-default-features --features random
+          make components
           echo "LOFT=/tmp/loft/target/release/loft" >> "$GITHUB_ENV"
-          echo "LOFT_ROOT=/tmp/loft" >> "$GITHUB_ENV"   # harnesses' --path (default/ + wasip2 rlib)
+          echo "LOFT_ROOT=/tmp/loft" >> "$GITHUB_ENV"
+
+      - name: Install loft dependencies
+        run: $LOFT install
 
       # --- build binaries ---
       - name: Build native server binary
@@ -90,13 +92,7 @@ jobs:
       - name: Offline test gates (kernel + server harnesses)
         run: ./tools/ci_gates.sh
 
-      # Non-blocking: the wasm CLIENT build above already proves --native-wasm compiles.
-      # This RUNS the wasm under wasmtime for interpret-parity, but loft #518's stack-overflow
-      # guard spawns a "main-stack" thread wasip2 can't create, so every --native-wasm program
-      # aborts at runtime (wasmtime 43 AND 46 — not a version issue). Tracked: loft-lang/loft#521.
-      # Re-make this blocking once #521 lands (gate the thread-spawn to non-wasm targets).
-      - name: WASM parity gate (interpret == native-wasm) — informational (loft#521)
-        continue-on-error: true
+      - name: WASM parity gate (interpret == native-wasm)
         run: make test-wasm
 
       # --- artifacts ---

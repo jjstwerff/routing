@@ -2,7 +2,7 @@
 
 # The match — a line that grows, on all the cores
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-03 · **Owns:** the match ladder: presenting per point, the escalation, and `par` over the stretches
+**Kind:** reference · **Status:** stale — unverified since 2026-08-03 · **Last verified:** 2026-08-03 · **Owns:** the match ladder: presenting per point, the escalation, and `par` over the stretches
 
 `PLAN-PERF` §3, §6b, §6b(3), §6e and §7. The matcher is **already per-point**; only its presentation
 was monolithic, which is why the line can grow as it is computed. §3 is the phase that stopped the

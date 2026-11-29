@@ -17,8 +17,7 @@ struct Bucket { const v: integer, n: integer }
 struct Seen { const b: hash<Bucket[v]> }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   path = a[0] ?? "";
   if path == "" { println("usage: nets_probe <block.roads.store>"); return; }
 

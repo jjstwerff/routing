@@ -15,8 +15,7 @@
 #cwd
 use routing_kernel::(TTile, bbox_cell_keys);
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   // A realistic viewport, in fixed-point 1e-7 degrees. Taken from the CALLER when it supplies one,
   // because a fixed viewport measures nothing outside the block it was written for.
   //

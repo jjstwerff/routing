@@ -20,9 +20,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"      # routing repo root
 # mid-edit default/01_code.loft there fails this gate with errors that have nothing to do with routing
 # (seen 2026-07-16: "Unknown function sum at ../loft/default/01_code.loft:1495"). Override with
 # LOFT_ROOT only to test an unreleased stdlib on purpose.
-loftroot="${LOFT_ROOT:-$(dirname "$(dirname "$(command -v loft 2>/dev/null || echo /usr/local/bin/loft)")")/share/loft}"
+loft="${LOFT_BIN:-$(command -v loft 2>/dev/null || echo /usr/local/bin/loft)}"
+loftroot="${LOFT_ROOT:-$(dirname "$(dirname "$loft")")/share/loft}"
+[ -d "$loftroot/default" ] || loftroot="$(cd "$(dirname "$loft")/../.." 2>/dev/null && pwd || echo "$here/../loft")"
 [ -d "$loftroot/default" ] || loftroot="$here/../loft"   # fallback: a source checkout
-loft="${LOFT_BIN:-$loftroot/target/release/loft}"
 lib="$here/lib"
 client="$here/client/app_kernel.loft"
 data="lib/routing_kernel/tests/fixtures/real_stretch.json"  # repo-root-relative (#cwd entry)
@@ -32,13 +33,13 @@ command -v wasmtime >/dev/null || { echo "SKIP: wasmtime not found on PATH"; exi
 [ -x "$loft" ] || { echo "SKIP: loft binary not found at $loft (set LOFT_BIN)"; exit 2; }
 
 cd "$here"
-echo "building client/app_kernel.loft --native-wasm (wasip2)..."
+echo "building client/app_kernel.loft --native-wasm..."
 LOFT_TIMEOUT=300 "$loft" --native-wasm "$wasm" --path "$loftroot/" --lib "$lib" "$client" >/dev/null 2>&1
 
 # stderr dropped: the kernel carries one pre-existing elevation warning that is not this gate's concern.
 i="$("$loft" --interpret --path "$loftroot/" --lib "$lib" "$client" "$data" 2>/dev/null)"
 n="$("$loft" --native    --path "$loftroot/" --lib "$lib" "$client" "$data" 2>/dev/null)"
-w="$(wasmtime --dir . "$wasm" "$data" 2>/dev/null)"
+w="$(wasmtime -W exceptions=y --dir . "$wasm" "$data" 2>/dev/null)"
 
 fail=0
 [ -n "$i" ] || { echo "FAIL: interpret produced no output"; fail=1; }

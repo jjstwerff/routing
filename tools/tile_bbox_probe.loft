@@ -75,8 +75,7 @@ fn parse_box(spec: text) -> Box {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: tile_bbox_probe <layout.store> <mnla,mnlo,mxla,mxlo>"); return; }
 
   layout: hash<PTile[tkey]> = [];

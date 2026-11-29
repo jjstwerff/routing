@@ -5,7 +5,7 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 # PLAN-SCALE — from one city to Western Europe
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-04 · **Owns:** the coverage model, the walls, the decisions and the S1–S11 ladder — the spine; four children hold the rest
+**Kind:** reference · **Status:** stale — unverified since 2026-08-04 · **Last verified:** 2026-08-04 · **Owns:** the coverage model, the walls, the decisions and the S1–S11 ladder — the spine; four children hold the rest
 
 **Status (2026-08-07): C0–C3 BUILT — the BENELUX routes and searches on GitHub Pages**, dataset
 `v2026-08-03d`, 10 blocks over three countries, drawing at every zoom from z0. The site sits at

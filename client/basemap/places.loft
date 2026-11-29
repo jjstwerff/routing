@@ -28,8 +28,7 @@ pub fn place_rank(kind: text) -> integer {
 }
 
 fn main() {
-  argv: vector<text> = [];
-  for a in arguments() { argv += [a]; }
+  argv = arguments();
   data_path = argv[0] ?? "";
   if data_path == "" { println("usage: places <places.json>"); return; }
 

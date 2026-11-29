@@ -56,8 +56,7 @@ fn report(name: text, e: Ext) {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 1 { println("usage: tile_overhang <layout.store>"); return; }
 
   layout: hash<PTile[tkey]> = [];

@@ -16,8 +16,7 @@ use basemap::(PTile);
 use routing_kernel::(TTile);
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: basemap_kernel <layout.store> <roads.store> [view [bbox] | match <sketch> <profile>]"); return; }
   cmd = a[2] ?? "view";
   roads: hash<TTile[tkey]> = [];

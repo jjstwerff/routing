@@ -68,8 +68,7 @@ fn restricted_at(ways: vector<Way>, p: GeoPoint, tol: float) -> boolean {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   mode = a[0] ?? "";
   path = a[1] ?? "";
   if mode == "" || path == "" {

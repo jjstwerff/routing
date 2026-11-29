@@ -40,8 +40,7 @@ fn show(counts: hash<Tally[key]>, names: vector<text>, prefix: text) {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for arg in arguments() { a += [arg]; }
+  a = arguments();
   roads_path = a[0] ?? ""; base_path = a[1] ?? "";
   la = (a[2] ?? "") as float ?? 0.0;
   lo = (a[3] ?? "") as float ?? 0.0;

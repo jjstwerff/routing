@@ -60,8 +60,7 @@ fn way_cell(w: Way) -> integer {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 1 { println("usage: union_probe <roads.store>"); return; }
 
   roads: hash<TTile[tkey]> = [];

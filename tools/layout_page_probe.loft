@@ -468,8 +468,7 @@ fn coords_lines(t: PTile) -> integer { cl = 0; for xl in t.lines { cl += len(xl.
 fn coords_labels(t: PTile) -> integer { ck = 0; for xk in t.labels { ck += len(xk.line); } ck }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: layout_page_probe <layout.store> [spans | misses <box> <k> | verify <box> <pad> <max> | pageload <box> <pad> | <box>…]"); return; }
   if (a[1] ?? "") == "pageload" {
     run_pageload(a[0] ?? "", a[2] ?? "", (a[3] ?? "1") as integer ?? 1);

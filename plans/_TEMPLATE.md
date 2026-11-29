@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 # Plan template
 
-**Kind:** guide · **Status:** current · **Last verified:** 2026-08-03 · **Owns:** the skeleton every new plan copies
+**Kind:** guide · **Status:** stale — unverified since 2026-08-03 · **Last verified:** 2026-08-03 · **Owns:** the skeleton every new plan copies
 
 Copy this file to `plans/<N>-<slug>/README.md`, where **`<N>` is the `jjstwerff/routing` issue number**
 — claimed *before* the directory exists, never derived from the local tree. Delete the guidance blocks

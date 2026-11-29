@@ -36,8 +36,7 @@ fn int_key(lat: float, lon: float) -> integer {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 1 { println("usage: nodekey_probe <roads.store>"); return; }
 
   roads: hash<TTile[tkey]> = [];

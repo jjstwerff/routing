@@ -26,7 +26,7 @@ echo "building + starting server (loft --native)…"
 # left a server running until the machine rebooted. A bounded timeout is loft's own watchdog (PLAN49) —
 # cross-platform, and it ends only this run's server. The same shape as the browser's pipe: the thing you
 # start cannot outlive you by more than a known amount. Override with SERVER_TIMEOUT=<secs>.
-( cd "$here" && LOFT_TIMEOUT="${SERVER_TIMEOUT:-900}" exec "$loft" --native server/server.loft --lib "$here/lib" >"$here/scratch/srv_routes.log" 2>&1 ) &
+( cd "$here" && LOFT_NO_CACHE=1 LOFT_TIMEOUT="${SERVER_TIMEOUT:-900}" exec "$loft" --native server/server.loft --lib "$here/lib" >"$here/scratch/srv_routes.log" 2>&1 ) &
 srv=$!
 cleanup() { [ -n "$srv" ] && kill "$srv" 2>/dev/null; return 0; }
 trap cleanup EXIT

@@ -11,8 +11,7 @@ struct Cov { mnx: integer, mxx: integer, mny: integer, mxy: integer, n: integer,
              coords: integer }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 1 { println("usage: coverage_probe <layout.store>"); return; }
 
   layout: hash<PTile[tkey]> = [];

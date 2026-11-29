@@ -2,7 +2,7 @@
 
 # What a frame costs, and how it got cheap
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-03 · **Owns:** what the render path does per frame — the render budget, the growing line, the split, the raster cache
+**Kind:** reference · **Status:** stale — unverified since 2026-08-03 · **Last verified:** 2026-08-03 · **Owns:** what the render path does per frame — the render budget, the growing line, the split, the raster cache
 
 `PLAN-PERF` §6, §6b(2), §6c and §6d. The frame itself: the render budget, the route line that grows
 as it is matched, where the JS/loft split actually belonged (not where steps 14–15 first put it),

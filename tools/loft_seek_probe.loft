@@ -32,8 +32,7 @@ use routing_kernel::(TTile, TRoad, TStep);
 struct Blk { roads: hash<TTile[tkey]> }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   p = a[0] ?? "loft_seek_probe.bin";
   _ = delete(p);
   {
