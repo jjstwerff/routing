@@ -78,8 +78,7 @@ use routing_kernel::(TTile, TRoad, TStep);
 // ALSO corrupting the sidecar — so the two wrongs cancelled and the gate stayed green. The moment
 // gen_heights was fixed this read ZERO steps, and every assertion below passed on an empty set.
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   b: hash<TTile[tkey]> = [];
   store_load(b, a[0] ?? "");
   tot = 0; zero = 0; mn = 999999; mx = 0 - 999999; shown = 0;

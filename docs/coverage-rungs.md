@@ -5,7 +5,7 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 # The coverage ladder — what each rung cost, and what it proved
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-04 · **Owns:** the coverage ladder and what each country rung cost and proved
+**Kind:** reference · **Status:** stale — unverified since 2026-08-04 · **Last verified:** 2026-08-04 · **Owns:** the coverage ladder and what each country rung cost and proved
 
 The rungs of `PLAN-SCALE` §6b, one per step out from a single city, with what each one **measured**
 rather than what it planned. Read §6b for the ladder itself, then the rung you are standing on.

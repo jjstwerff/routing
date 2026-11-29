@@ -30,8 +30,7 @@
 use basemap::(PTile);
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 1 { println("usage: expose_iter_probe <layout.store> [read|iter|release]"); return; }
   op = a[1] ?? "iter";
 

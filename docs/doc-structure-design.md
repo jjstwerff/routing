@@ -2,7 +2,7 @@
      SPDX-License-Identifier: LGPL-3.0-or-later -->
 # A documentation structure that stays correct
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-07 · **Owns:** why the docs are organised the way they are, and what tools/docs_gate.sh enforces
+**Kind:** reference · **Status:** stale — unverified since 2026-08-07 · **Last verified:** 2026-08-07 · **Owns:** why the docs are organised the way they are, and what tools/docs_gate.sh enforces
 
 **Written 2026-08-07 · steps 1–4 EXECUTED the same day; 5–7 open — see §6.** Discovery is done: the
 index is complete and gated, every doc declares itself, and nothing was renamed. What is left is the
@@ -113,7 +113,7 @@ to genuinely re-check a doc moves its date to that day; a typo fix never touches
 addressed to them, and exempting the front page from the rule would have been the bigger hole:
 
 ```markdown
-<!-- Kind: guide · Status: current · Last verified: 2026-08-03 · Owns: what routing is -->
+<!-- Kind: guide · Status: stale — unverified since 2026-08-03 · Last verified: 2026-08-03 · Owns: what routing is -->
 ```
 
 ---

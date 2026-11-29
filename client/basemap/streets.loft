@@ -66,8 +66,7 @@ fn dp_keep_count(xs: vector<float>, ys: vector<float>, eps: float) -> integer {
 }
 
 fn main() {
-  argv: vector<text> = [];
-  for a in arguments() { argv += [a]; }
+  argv = arguments();
   data_path = argv[0] ?? "";
   if data_path == "" { println("usage: streets <streets.json>"); return; }
 

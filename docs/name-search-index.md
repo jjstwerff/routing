@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 # What a name search costs, and the word index that replaces the whole-store read
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-07 · **Owns:** the name store's read cost, the word-prefix index that bounds it, and the measurements behind both
+**Kind:** reference · **Status:** stale — unverified since 2026-08-07 · **Last verified:** 2026-08-07 · **Owns:** the name store's read cost, the word-prefix index that bounds it, and the measurements behind both
 
 `HANDOFF.md` §1 item 3 records that `coverage.names.store` "does not scale past this rung" and asks for
 the cost to be settled in @51 phase E. This is that costing.

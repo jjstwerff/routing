@@ -89,8 +89,7 @@ fn grid_h(f: File, g: Grid, lat: float, lon: float) -> integer? {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 {
     println("usage: gen_heights <block.store> <grid.hgt>");
     return;

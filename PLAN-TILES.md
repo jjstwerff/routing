@@ -1,6 +1,6 @@
 # First Tiles — Netherlands (+100 km), from Open Data to a Range-Read Client
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-07-30 · **Owns:** the first NL tile slice — the pyramid and how it was cut
+**Kind:** reference · **Status:** stale — unverified since 2026-07-30 · **Last verified:** 2026-07-30 · **Owns:** the first NL tile slice — the pyramid and how it was cut
 
 The concrete first slice of **[PLAN-BROWSER.md](PLAN-BROWSER.md) Phase 8**: generate a real tiled
 routable dataset for the Netherlands plus a ~100 km buffer, host it on GitHub *for now*, and read it

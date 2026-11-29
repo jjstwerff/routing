@@ -1,6 +1,6 @@
 # HANDOFF — resume state
 
-**Kind:** state · **Status:** current · **Last verified:** 2026-08-07 · **Owns:** where things stand and how to resume; §4 is the index every other doc is found through
+**Kind:** state · **Status:** stale — unverified since 2026-08-07 · **Last verified:** 2026-08-07 · **Owns:** where things stand and how to resume; §4 is the index every other doc is found through
 
 Single entry point for picking this up on another machine. **Plan of record:** `DESIGN.md` (north-star)
 + the `PLAN-*.md` docs; this file is the *status + how-to-resume* layer on top, and it is deliberately

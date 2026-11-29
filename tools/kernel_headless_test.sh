@@ -15,9 +15,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"      # routing repo root
 # mid-edit default/01_code.loft there fails this gate with errors that have nothing to do with routing
 # (seen 2026-07-16: "Unknown function sum at ../loft/default/01_code.loft:1495"). Override with
 # LOFT_ROOT only to test an unreleased stdlib on purpose.
-loftroot="${LOFT_ROOT:-$(dirname "$(dirname "$(command -v loft 2>/dev/null || echo /usr/local/bin/loft)")")/share/loft}"
+loft="${LOFT_BIN:-$(command -v loft 2>/dev/null || echo /usr/local/bin/loft)}"
+loftroot="${LOFT_ROOT:-$(dirname "$(dirname "$loft")")/share/loft}"
+[ -d "$loftroot/default" ] || loftroot="$(cd "$(dirname "$loft")/../.." 2>/dev/null && pwd || echo "$here/../loft")"
 [ -d "$loftroot/default" ] || loftroot="$here/../loft"   # fallback: a source checkout
-loft="${LOFT_BIN:-$loftroot/target/release/loft}"
 lib="$here/lib"
 client="$here/client/kernel.loft"
 wasm="$(mktemp -d)/kernel.wasm"
@@ -26,7 +27,7 @@ TOL=1.0   # metres
 command -v wasmtime >/dev/null || { echo "SKIP: wasmtime not found on PATH"; exit 2; }
 [ -x "$loft" ] || { echo "SKIP: loft binary not found at $loft (set LOFT_BIN)"; exit 2; }
 
-echo "building client/kernel.loft --native-wasm (wasip2)..."
+echo "building client/kernel.loft --native-wasm..."
 LOFT_TIMEOUT=300 "$loft" --native-wasm "$wasm" --path "$loftroot/" --lib "$lib" "$client" >/dev/null 2>&1
 
 fail=0
@@ -37,7 +38,7 @@ PARITY_TOL=0.000001
 check() { # name  input  expected_metres
   local name="$1" input="$2" exp="$3" i w
   i="$("$loft" --interpret --path "$loftroot/" --lib "$lib" "$client" "$input" 2>/dev/null)"
-  w="$(wasmtime run "$wasm" "$input" 2>/dev/null)"
+  w="$(wasmtime run -W exceptions=y "$wasm" "$input" 2>/dev/null)"
   if ! awk -v a="$i" -v b="$w" -v t="$PARITY_TOL" 'BEGIN{d=a-b; if(d<0)d=-d; exit !(d<=t)}'; then
     echo "FAIL $name: interpret($i) != wasm($w) beyond ${PARITY_TOL} m"; fail=1; return
   fi

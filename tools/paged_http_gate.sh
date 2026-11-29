@@ -40,8 +40,7 @@ cat > "$work/pick.loft" <<'LOFT'
 #cwd
 use routing_kernel::TTile;
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   tiles: hash<TTile[tkey]> = [];
   store_load(tiles, a[0] ?? "");
   best = 0; best_n = 0;

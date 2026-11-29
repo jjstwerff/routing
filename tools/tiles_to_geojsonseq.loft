@@ -87,8 +87,7 @@ fn hw_of_class(tp: integer) -> text {
 
 fn main() {
   RS = "{30 as character}";
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: tiles_to_geojsonseq <roads.store> <out.geojsonseq>"); return; }
 
   tiles: hash<TTile[tkey]> = [];

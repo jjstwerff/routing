@@ -41,8 +41,7 @@ fn copy_into(dst: hash<TTile[tkey]>, src: TTile) -> integer {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 4 { println("usage: split_block <in.store> <west.store> <east.store> <lon_deg>"); return; }
   lon = (a[3] ?? "0") as float ?? 0.0;
   cut = cell_ix(round(lon * 10000000.0) as integer);   // the CELL the split falls in, so tiles stay whole

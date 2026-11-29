@@ -2,10 +2,10 @@
 //   loft --tests lib/routing_kernel/tests/gpx.loft --lib lib
 use routing_kernel::(GeoPoint, TileHeights, gpx_export, elev_at_points);
 
-NO_ELE: vector<float> = [];
+fn no_ele() -> vector<float> { r: vector<float> = []; r }
 
 fn test_gpx_export() {
-  gpx = gpx_export([GeoPoint { lat: 52.0, lon: 5.0 }, GeoPoint { lat: 52.1, lon: 5.1 }], NO_ELE, "test route");
+  gpx = gpx_export([GeoPoint { lat: 52.0, lon: 5.0 }, GeoPoint { lat: 52.1, lon: 5.1 }], no_ele(), "test route");
   assert(gpx.contains("<gpx"), "has a gpx root");
   assert(gpx.contains("</gpx>"), "closes the gpx element");
   assert(gpx.contains("<trk>"), "has a track");
@@ -18,7 +18,7 @@ fn test_gpx_export() {
 
 fn test_gpx_empty() {
   empty: vector<GeoPoint> = [];
-  gpx = gpx_export(empty, NO_ELE, "e");
+  gpx = gpx_export(empty, no_ele(), "e");
   assert(gpx.contains("<trkseg>") && gpx.contains("</trkseg>"), "empty route is still valid GPX");
 }
 
@@ -32,7 +32,7 @@ fn test_gpx_elevations() {
 
 // The name is user input inside XML — the structural characters must be escaped.
 fn test_gpx_name_escaped() {
-  gpx = gpx_export([GeoPoint { lat: 52.0, lon: 5.0 }], NO_ELE, "A & B <x>");
+  gpx = gpx_export([GeoPoint { lat: 52.0, lon: 5.0 }], no_ele(), "A & B <x>");
   assert(gpx.contains("<name>A &amp; B &lt;x&gt;</name>"), "escaped name: {gpx}");
 }
 

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Jurjen Stellingwerff
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-// VENDORED VERBATIM from loft's `doc/loft-deliver.js` (loft `c69f7c1a`, @PLN135 arc H #842, 2026-08-10 —
-// a hash's elements became (record, offset) PAIRS, stride 8; identical at the installed build `b36d0449`).
+// VENDORED VERBATIM from loft's `doc/loft-deliver.js` (loft 2026-12 — `loftTextDecoder` fallback for
+// shared memory, plus @PLN135 arc H #842 stride-8 hash pairs).
 // DO NOT EDIT — re-copy it instead, and keep the routing-side extensions in `loft-store.mjs`.
 // loft's release does not install this file (it ships only default/ + deps/), so a browser app that
 // wants the reader has to carry a copy; upstream's `tests/deliver_wasm.rs` is its byte-parity gate,
@@ -33,7 +33,8 @@ function readLoftValue(mem, storeBase, desc, typeId, rec, pos) {
   const view = new DataView(mem.buffer);
   const nodes = desc.nodes;
   const sizeOf = (id) => (desc.sizes && desc.sizes[id] != null ? +desc.sizes[id] : 0);
-  const dec = new TextDecoder();
+  // A threaded page's memory is shared, which a plain TextDecoder refuses (`loftTextDecoder`).
+  const dec = typeof loftTextDecoder === 'function' ? loftTextDecoder() : new TextDecoder();
 
   function read(typeId, rec, pos) {
     const node = nodes[typeId];

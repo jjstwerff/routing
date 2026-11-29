@@ -87,8 +87,7 @@ fn copy_into(dst: hash<PTile[tkey]>, src: PTile) -> integer {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 4 { println("usage: trim_base <in.store> <out.store> <lon_lo> <lon_hi>"); return; }
 
   CELL_P = 50000;   // the presentation cell — must match client/basemap/build_store.loft

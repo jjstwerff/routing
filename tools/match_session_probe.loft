@@ -34,8 +34,7 @@ PROFILE = "cycling_road";
 REPS    = 6;
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 1 { println("usage: match_session_probe <roads.store>"); return; }
 
   roads: hash<TTile[tkey]> = [];

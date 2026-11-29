@@ -49,8 +49,7 @@ fn demo_trace() -> vector<GeoPoint> {
 }
 
 fn main() {
-  argv: vector<text> = [];
-  for a in arguments() { argv += [a]; }
+  argv = arguments();
   data_path = argv[0] ?? "";
   sketch    = argv[1] ?? "";
   profile   = argv[2] ?? "cycling_road";

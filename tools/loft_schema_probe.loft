@@ -21,8 +21,7 @@ struct Rec  { const k: integer, v: integer }
 struct Wrap { recs: hash<Rec[k]> }
 
 fn main() {
-  a0: vector<text> = [];
-  for x in arguments() { a0 += [x]; }
+  a0 = arguments();
   path = a0[0] ?? "";
   if path == "" { println("#P SKIP no path given"); return; }
   _ = delete(path);

@@ -39,8 +39,7 @@ fn match_with(ways: vector<Way>, trace: vector<GeoPoint>) -> vector<GeoPoint> {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 3 { println("usage: cross_block_probe <whole.store> <a.store> <b.store> [\"lat,lon;lat,lon;…\"]"); return; }
 
   // A sketch that genuinely crosses the seam at 6.88°E — west of it, east of it, and back.

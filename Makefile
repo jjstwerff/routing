@@ -2,12 +2,12 @@
 # and run every offline test gate.
 #
 # WHY A PREBUILT BINARY IS "STABLE":
-#   `loft --native-release` compiles server/server.loft (plus the vendored loft
-#   libraries under lib/) through rustc into ONE optimized native executable.
-#   Once built, that binary runs machine code directly — it does NOT invoke rustc
-#   and does NOT re-resolve any loft library at runtime. So a future rustc release
-#   or upstream loft/library churn cannot break an already-installed copy; they can
-#   only ever affect the next `make build`. That is exactly the insulation we want.
+#   `loft --ship` compiles server/server.loft (plus its loft libraries) through
+#   the host C compiler into ONE self-contained optimized native executable.
+#   Once built, that binary runs machine code directly — it does NOT invoke a
+#   compiler and does NOT re-resolve any loft library at runtime. So upstream
+#   loft/library churn cannot break an already-installed copy; it can only ever
+#   affect the next `make build`. That is exactly the insulation we want.
 #
 # LAYOUT (self-contained, because the server reads its client + writes its route/
 # tile state relative to the launch dir):
@@ -48,7 +48,7 @@ KERNEL_TESTS = geodesic corridor gpx import loop matcher profiles roundtrip elev
 
 help:
 	@echo "routing — targets:"
-	@echo "  make check-rustc verify your rustc corresponds to loft (else hint to refresh loft)"
+	@echo "  make check-rustc verify loft can compile native code with your C compiler"
 	@echo "  make build      compile the optimized native server -> dist/routing-server-bin"
 	@echo "  make install    build + install a stable copy to $(PREFIX) (no sudo)"
 	@echo "  make uninstall  remove the installed copy (keeps saved routes)"
@@ -68,31 +68,22 @@ help:
 	@echo ""
 	@echo "vars: LOFT=$(LOFT)  PORT=$(PORT)  PREFIX=$(PREFIX)"
 
-# --- rustc <-> loft correspondence check ----------------------------------------
-# We deliberately DON'T pin rustc: loft floats to latest stable (see ../loft's
-# rust-toolchain.toml). But loft compiles the generated Rust with the AMBIENT
-# rustc and links it against loft's prebuilt rlibs, whose metadata is locked to
-# the rustc that built loft. If the two drift apart (e.g. `rustup update` moved
-# rustc past the loft build), native compilation fails. This probe catches that
-# up front and points at the real fix — rebuild/redownload loft, NOT downgrade
-# rustc. A trivial native compile is the authoritative test (it links the rlibs).
+# --- C compiler <-> loft native check -------------------------------------------
+# `loft --native` / `loft --ship` compiles generated C through the ambient C
+# compiler (`$LOFT_CC`, `$CC`, else `cc`, reported on line 2 of `loft --version`).
+# A trivial native compile-and-run is the authoritative probe. (`check-rustc`
+# keeps its historical target name so callers and CI scripts do not break.)
 check-rustc:
 	@[ -x "$(LOFT)" ] || { echo "ERROR: loft not found at $(LOFT) (set LOFT=/path/to/loft)"; exit 1; }
 	@probe="$$(mktemp -d)"; printf 'fn main() { println("ok") }\n' > "$$probe/p.loft"; \
-	 if $(LOFT) --native --check "$$probe/p.loft" >"$$probe/log" 2>&1; then \
+	 if LOFT_TIMEOUT=120 "$(LOFT)" --native "$$probe/p.loft" >"$$probe/log" 2>&1; then \
 	   rm -rf "$$probe"; \
 	 else \
-	   have="$$(rustc --version 2>/dev/null)"; \
-	   want="$$(strings -a "$(LOFT)" 2>/dev/null | grep -oE 'rustc 1\.[0-9]+\.[0-9]+ \([0-9a-f]+ [0-9-]+\)' | sort -u | head -1)"; \
-	   echo "ERROR: loft ($(LOFT)) cannot build native code with your rustc."; \
-	   echo "  your rustc : $${have:-unknown}"; \
-	   [ -n "$$want" ] && echo "  loft built : $$want"; \
-	   echo ""; \
-	   echo "  loft links generated code against rlibs built by its own rustc, so the two"; \
-	   echo "  must match. rustc floats to latest stable; the fix is to refresh loft, not"; \
-	   echo "  to change rustc:"; \
-	   echo "    rebuild : (cd $(CURDIR)/../loft && SDKROOT=\$$(xcrun --show-sdk-path) make install)"; \
-	   echo "    or fetch a loft prebuilt matching $${have:-your rustc}"; \
+	   cc_bin="$${LOFT_CC:-$${CC:-cc}}"; \
+	   have="$$($$cc_bin --version 2>/dev/null | head -1)"; \
+	   echo "ERROR: loft ($(LOFT)) cannot build native code with your C compiler ($$cc_bin)."; \
+	   echo "  your cc    : $${have:-not found}"; \
+	   echo "  loft       : $$("$(LOFT)" --version 2>/dev/null | tr '\n' ' ')"; \
 	   echo ""; \
 	   echo "  --- native probe output ---"; sed 's/^/  /' "$$probe/log"; \
 	   rm -rf "$$probe"; exit 1; \
@@ -101,22 +92,20 @@ check-rustc:
 # Lightweight presence check for the test gates that don't need the native probe.
 check:
 	@[ -x "$(LOFT)" ] || { echo "ERROR: loft not found at $(LOFT) (set LOFT=/path/to/loft or LOFT_BIN=...)"; exit 1; }
-	@command -v rustc >/dev/null 2>&1 || { echo "ERROR: rustc not found — install via https://rustup.rs"; exit 1; }
+	@cc_bin="$${LOFT_CC:-$${CC:-cc}}"; \
+	 command -v "$$cc_bin" >/dev/null 2>&1 || { echo "ERROR: C compiler '$$cc_bin' not found — install gcc or clang (or set CC=...)"; exit 1; }
 
 # --- build the optimized binary -------------------------------------------------
-# `--native-release --check` compiles (optimized) and exits WITHOUT running the
-# server, so nothing binds the port. loft content-addresses the artifact in
-# server/.loft/cache/; we lift the freshest one out into dist/.
+# `--ship --out dist` compiles the server (optimized, native libraries linked in)
+# into `dist/server` WITHOUT running it, so nothing binds the port.
 build: check-rustc
 	@mkdir -p dist
-	@echo "==> compiling optimized native server (loft --native-release)…"
-	@$(LOFT) --native-release --check server/server.loft --lib lib
-	@bin="$$(ls -t server/.loft/cache/server-* 2>/dev/null | head -1)"; \
-	 [ -x "$$bin" ] || { echo "ERROR: no compiled binary in server/.loft/cache"; exit 1; }; \
-	 install -m 755 "$$bin" dist/routing-server-bin; \
-	 { echo "built  : $$(date '+%Y-%m-%d %H:%M:%S')"; \
-	   echo "loft   : $$($(LOFT) --version)"; \
-	   echo "rustc  : $$(rustc --version)"; } > dist/VERSION
+	@echo "==> compiling optimized native server (loft --ship)…"
+	@LOFT_NO_CACHE=1 "$(LOFT)" --ship --out dist server/server.loft --lib lib
+	@[ -x dist/server ] || { echo "ERROR: no compiled binary at dist/server"; exit 1; }
+	@mv -f dist/server dist/routing-server-bin
+	@{ echo "built  : $$(date '+%Y-%m-%d %H:%M:%S')"; \
+	   "$(LOFT)" --version | sed -e '1s/^/loft   : /' -e '2s/^native: /cc     : /'; } > dist/VERSION
 	@echo "==> dist/routing-server-bin ready"; sed 's/^/    /' dist/VERSION
 
 # --- install a stable local copy ------------------------------------------------

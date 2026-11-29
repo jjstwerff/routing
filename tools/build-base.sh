@@ -151,7 +151,7 @@ echo "  streets: reusing the roads export ($(du -h "$streets" | cut -f1))"
 
 store="$out/$id.base.store"
 echo "== generate =="
-time "$loft" --native-release --lib "$here/lib" "$here/client/basemap/build_store.loft" \
+time "$loft" --ship --lib "$here/lib" "$here/client/basemap/build_store.loft" \
   "$work/$id.areas.geojsonseq" "$work/$id.buildings.geojsonseq" "$work/$id.places.geojsonseq" \
   "$streets" "$work/$id.lines.geojsonseq" "$work/$id.pois.geojsonseq" "$store" \
   || { echo "FAIL: build_store"; exit 1; }

@@ -37,8 +37,7 @@ fn note(e: Ext, mnla: integer, mnlo: integer, mxla: integer, mxlo: integer, feat
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: store_extent <store> roads|base"); return; }
   path = a[0] ?? "";
   kind = a[1] ?? "roads";

@@ -21,8 +21,7 @@
 use routing_kernel::(TTile, TBarrier, TRoad, TStep, TRoute, TRLink, cell_ix, tile_cell_key);
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: rekey_tiles <in.store> <out.store>"); return; }
 
   old: hash<TTile[tkey]> = [];

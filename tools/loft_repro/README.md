@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 # Reproducers filed upstream
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-06 · **Owns:** the reproducers filed upstream, kept runnable here
+**Kind:** reference · **Status:** stale — unverified since 2026-08-06 · **Last verified:** 2026-08-06 · **Owns:** the reproducers filed upstream, kept runnable here
 
 Self-contained repros for loft findings filed from this consumer — **no routing data**: each builds
 its own store, or needs none. Kept here because a reproducer that only lives in an issue stops being

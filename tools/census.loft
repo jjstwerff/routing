@@ -46,8 +46,7 @@ fn class_of_tp(tp: integer) -> text {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for arg in arguments() { a += [arg]; }
+  a = arguments();
   mode = a[0] ?? ""; path = a[1] ?? "";
   if mode == "" || path == "" { println("usage: census roads|base <store>"); return; }
 

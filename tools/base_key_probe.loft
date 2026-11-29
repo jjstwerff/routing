@@ -17,8 +17,7 @@ use basemap::PTile;
 use map_kernel::(layout_cell_keys, LAYOUT_PAD);
 
 fn main() {
-  argv: vector<text> = [];
-  for x in arguments() { argv += [x]; }
+  argv = arguments();
   store = argv[0] ?? "";
   box = argv[1] ?? "";
   keys = layout_cell_keys(box, LAYOUT_PAD);

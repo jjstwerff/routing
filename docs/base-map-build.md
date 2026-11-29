@@ -5,7 +5,7 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 # Building a country's base map — the design, and cutting it into regions
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-04 · **Owns:** how a country's base map is generated and cut into regions (PLAN-BASEMAP owns how it is DRAWN)
+**Kind:** reference · **Status:** stale — unverified since 2026-08-04 · **Last verified:** 2026-08-04 · **Owns:** how a country's base map is generated and cut into regions (PLAN-BASEMAP owns how it is DRAWN)
 
 `PLAN-SCALE` §6f and §6g. How the base blocks for a whole country are **produced** — the design that
 took the map from blank-outside-Enschede to a full country, and how regions are planned

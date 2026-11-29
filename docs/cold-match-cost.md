@@ -2,7 +2,7 @@
 
 # Where a cold match's time goes — corridor, graph, search, and the route gate
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-03 · **Owns:** the cold match's cost centres: the corridor read, build_graph, the anchor search, and the route-parity gate
+**Kind:** reference · **Status:** stale — unverified since 2026-08-03 · **Last verified:** 2026-08-03 · **Owns:** the cold match's cost centres: the corridor read, build_graph, the anchor search, and the route-parity gate
 
 `PLAN-PERF` §7a, §7a(2), §7b, §7h, §7i, §7j and §7p. **The remaining user-visible cost is the cold
 match's frozen gap**, and it sits in the corridor read + `build_graph`, before the first stretch

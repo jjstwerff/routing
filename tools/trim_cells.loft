@@ -57,8 +57,7 @@ fn copy_into(dst: hash<TTile[tkey]>, src: TTile) -> integer {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 3 { println("usage: trim_cells <in.store> <out.store> <keys.txt>"); return; }
   in_path = a[0] ?? "";
   out_path = a[1] ?? "";

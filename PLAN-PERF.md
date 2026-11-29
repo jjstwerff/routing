@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 # PLAN-PERF — making the standalone app fully performant
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-03 · **Owns:** the step list, the one invariant, the baseline and the instrument discipline — the spine; four children hold the cost centres
+**Kind:** reference · **Status:** stale — unverified since 2026-08-03 · **Last verified:** 2026-08-03 · **Owns:** the step list, the one invariant, the baseline and the instrument discipline — the spine; four children hold the cost centres
 
 **Status (2026-07-22):** steps **1–16 and 20–22 IMPLEMENTED** (16 including its presentation half —
 §6b(2); 14 rescoped by measurement — §6c; 15 landed and ON — §6d); **18 is ⛔ not buildable in the

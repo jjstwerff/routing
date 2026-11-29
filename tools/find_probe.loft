@@ -14,8 +14,7 @@ use basemap::NameRec;
 use map_kernel::do_find;
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 4 { println("usage: find_probe <names.store> <cam_lat> <cam_lon> <query> [limit]"); return; }
   names: hash<NameRec[id]> = [];
   if !store_load(names, a[0] ?? "") { println("#F FAIL store_load {a[0] ?? \"\"}"); return; }

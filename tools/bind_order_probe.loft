@@ -62,8 +62,7 @@ fn add_feature(idx: hash<TTile[tkey]>, key: integer, spr: integer, seq: integer)
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   path  = a[0] ?? "";
   mode  = a[3] ?? "last";
   if path == "" {

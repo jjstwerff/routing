@@ -23,8 +23,7 @@
 use routing_kernel::(TTile, TRoad, TStep);
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   path = a[0] ?? "";
   if path == "" { println("#P SKIP usage: loft_store_key_probe <block.store>  — point it at a COPY"); return; }
   if !file(path).exists() { println("#P SKIP no block at {path}"); return; }

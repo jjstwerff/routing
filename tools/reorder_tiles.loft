@@ -41,8 +41,7 @@ fn hilbert_d(n: integer, x0: integer, y0: integer) -> integer {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 3 { println("usage: reorder_tiles <in.store> <out.store> hilbert|row|keep"); return; }
   mode = a[2] ?? "hilbert";
 

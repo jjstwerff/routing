@@ -152,8 +152,7 @@ fn tier_keys(mnla: integer, mnlo: integer, mxla: integer, mxlo: integer, tier: i
 }
 
 fn main() {
-  argv: vector<text> = [];
-  for av in arguments() { argv += [av]; }
+  argv = arguments();
   path = argv[0] ?? "";
   spec = argv[1] ?? "";
   zspec = argv[2] ?? "10,12";

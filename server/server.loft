@@ -394,10 +394,7 @@ fn area_name(lat: float, lon: float) -> text {
   if nm != "" { return nm; }
   nm = jtext(addr, "town");
   if nm != "" { return nm; }
-  // Bound-then-returned: a text-returning tail CALL emits Str::new(&Str) under --native (E0308;
-  // see loft-feedback.md).
-  nm = jtext(addr, "city");
-  nm
+  jtext(addr, "city")
 }
 
 // WS msg 26 → "27:<lat>|<lon>" (bare "27:" when the lookup fails): forward-geocode a coarse
@@ -606,8 +603,11 @@ fn add_tile(tiles: &vector<TileHeights>, key: text) {
   path = "{TILE_CACHE_DIR}/{tzs}_{tx}_{ty}.png";
   if !exists(path) {
     _ = mkdir_all(TILE_CACHE_DIR);
-    status = web::http_get_file("{TERRAIN_URL}/{key}.png", path);
-    if status != 200 { _ = delete(path); return; }
+    resp = web::http_get("{TERRAIN_URL}/{key}.png");
+    if resp.status != 200 { return; }
+    raw: vector<u8> = [];
+    for i in 0..resp.body.size() { raw += [(resp.body.byte_at(i) & 255) as u8]; }
+    if !write_bytes(path, raw) { _ = delete(path); return; }
   }
   img = file(path).png() ?? Image { };
   if img.width != 256 || img.height != 256 {

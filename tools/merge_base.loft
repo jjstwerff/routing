@@ -33,8 +33,7 @@ fn copy_ring(ring: vector<Coord>) -> vector<Coord> {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 3 { println("usage: merge_base <out.store> <in1.store> <in2.store> [more…]"); return; }
 
   out: hash<PTile[tkey]> = [];

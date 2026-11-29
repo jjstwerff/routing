@@ -5,7 +5,7 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 # The block pipeline — generating at scale, hosting, publishing, staying current
 
-**Kind:** reference · **Status:** current · **Last verified:** 2026-08-04 · **Owns:** how blocks are generated at scale, hosted, published, stitched and kept up to date
+**Kind:** reference · **Status:** stale — unverified since 2026-08-04 · **Last verified:** 2026-08-04 · **Owns:** how blocks are generated at scale, hosted, published, stitched and kept up to date
 
 `PLAN-SCALE` §6d, §6e, §7, §8 and D2. Everything between *the data exists* and *a visitor reads it*:
 the generator's memory ceiling, how many files stitch themselves, what a host must do, the refresh

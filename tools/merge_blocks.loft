@@ -40,8 +40,7 @@ fn copy_into(dst: hash<TTile[tkey]>, src: TTile) -> integer {
 }
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 3 { println("usage: merge_blocks <out.store> <in.store> <in.store> [more…]"); return; }
   out_path = a[0] ?? "";
   out: hash<TTile[tkey]> = [];

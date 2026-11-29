@@ -18,8 +18,7 @@ fn atag(obj: JsonValue, name: text) -> text {
 }
 
 fn main() {
-  argv: vector<text> = [];
-  for a in arguments() { argv += [a]; }
+  argv = arguments();
   data_path = argv[0] ?? "";
   if data_path == "" { println("usage: buildings <buildings.json>"); return; }
 

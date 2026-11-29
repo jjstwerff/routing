@@ -19,19 +19,25 @@
 //     httpBytes is still null, so a yield-driven resume landing mid-fetch would make store_load fail
 //     spuriously. `waiting` tags the reason; only the matching resumer fires.
 
-// The async→sync bridge (verbatim from the loft --html shell). A suspend import unwinds the whole wasm
-// stack back to the JS event loop; the fetch's .then() calls resume() to rewind and continue past the yield.
+// The async→sync bridge (mirroring loft's `doc/loft-asyncify.js`, loft#950). The module reserves its own
+// asyncify save region (`loft_asyncify_data` / `loft_asyncify_size` / `loft_asyncify_ok`) so unwind/rewind
+// never collides with wasm's shadow stack.
 function AsyncifyCtrl(instance) {
-  const DATA_ADDR = (instance.exports.__heap_base?.value || 65536);
-  const STACK_SIZE = 16384;
   const E = instance.exports;
+  const DATA_ADDR = E.loft_asyncify_data ? E.loft_asyncify_data() : (E.__heap_base?.value || 65536);
+  const STACK_SIZE = E.loft_asyncify_size ? E.loft_asyncify_size() : 16384;
   this.sleeping = false; this.exports = E;
   let savedTop = DATA_ADDR + 8;
   const STATE_REWINDING = 2;
   const setStruct = (cur, end) => { const mem = new Int32Array(E.memory.buffer); mem[DATA_ADDR >> 2] = cur; mem[(DATA_ADDR + 4) >> 2] = end; };
   const curPtr = () => new Int32Array(E.memory.buffer)[DATA_ADDR >> 2];
-  this.start = function (fn) { this.sleeping = false; E[fn](); if (this.sleeping) { savedTop = curPtr(); E.asyncify_stop_unwind(); } };
-  this.resume = function (fn) { if (!this.sleeping) return false; this.sleeping = false; setStruct(savedTop, DATA_ADDR + 8 + STACK_SIZE); E.asyncify_start_rewind(DATA_ADDR); E[fn](); if (this.sleeping) { savedTop = curPtr(); E.asyncify_stop_unwind(); } return true; };
+  const checkRegion = () => {
+    if (E.loft_asyncify_ok && !E.loft_asyncify_ok()) {
+      throw new Error(`loft: asyncify save region overflowed (STACK_SIZE=${STACK_SIZE})`);
+    }
+  };
+  this.start = function (fn) { this.sleeping = false; E[fn](); if (this.sleeping) { savedTop = curPtr(); E.asyncify_stop_unwind(); checkRegion(); } };
+  this.resume = function (fn) { if (!this.sleeping) return false; this.sleeping = false; setStruct(savedTop, DATA_ADDR + 8 + STACK_SIZE); E.asyncify_start_rewind(DATA_ADDR); E[fn](); if (this.sleeping) { savedTop = curPtr(); E.asyncify_stop_unwind(); checkRegion(); } return true; };
   this.suspend = function () { if (E.asyncify_get_state() === STATE_REWINDING) { E.asyncify_stop_rewind(); return; } this.sleeping = true; setStruct(DATA_ADDR + 8, DATA_ADDR + 8 + STACK_SIZE); E.asyncify_start_unwind(DATA_ADDR); };
 }
 
@@ -227,9 +233,127 @@ export async function createKernel(wasmUrl) {
   // not land inside a pending fetch's rewind (which would read httpBytes === null as a load failure).
   const wake = (why) => { if (waiting !== why) return; waiting = null; ctrl.ac.resume('loft_start'); pump(); };
 
+  // C-compiled `--html` wasm links `wasi-libc` (`wasm32-wasip1`), which writes `println` (`#EOR`,
+  // `STRETCH`, `VIEW`, `ROUTE`, …) via `wasi_snapshot_preview1.fd_write(1, ...)` rather than
+  // `loft_host_print`. Mirror `doc/loft-wasi.js` and route stdout (`fd === 1`) straight into `outBuf`.
+  const wasiOutDec = new TextDecoder(), wasiErrDec = new TextDecoder();
+  const wasiArgs = ['program'];
+  const BADF = 8, NOSYS = 52, SPIPE = 70, NOTCAPABLE = 76, CHAR_TYPE = 2;
+  let wasiErrBuf = '';
+  const wasi = new Proxy({
+    fd_write(fd, iovs, n, written) {
+      const v = new DataView(mem.buffer);
+      let total = 0;
+      for (let i = 0; i < n; i++) {
+        const p = v.getUint32(iovs + 8 * i, true);
+        const l = v.getUint32(iovs + 8 * i + 4, true);
+        if (fd === 1) {
+          outBuf += wasiOutDec.decode(new Uint8Array(mem.buffer, p, l).slice(), { stream: true });
+        } else if (fd === 2) {
+          wasiErrBuf += wasiErrDec.decode(new Uint8Array(mem.buffer, p, l).slice(), { stream: true });
+          let nl;
+          while ((nl = wasiErrBuf.indexOf('\n')) >= 0) {
+            const line = wasiErrBuf.slice(0, nl);
+            wasiErrBuf = wasiErrBuf.slice(nl + 1);
+            if (line !== '') console.error(line);
+          }
+        } else {
+          return BADF;
+        }
+        total += l;
+      }
+      v.setUint32(written, total, true);
+      return 0;
+    },
+    fd_read(fd, _iovs, _n, read) {
+      if (fd === 0) { new DataView(mem.buffer).setUint32(read, 0, true); return 0; }
+      return BADF;
+    },
+    fd_seek(fd) { return fd <= 2 ? SPIPE : BADF; },
+    fd_close() { return 0; },
+    fd_fdstat_get(fd, st) {
+      if (fd > 2) return BADF;
+      const v = new DataView(mem.buffer);
+      v.setUint8(st, CHAR_TYPE);
+      v.setUint16(st + 2, 0, true);
+      v.setBigUint64(st + 8, 0xffffffffffffffffn, true);
+      v.setBigUint64(st + 16, 0xffffffffffffffffn, true);
+      return 0;
+    },
+    fd_fdstat_set_flags() { return 0; },
+    fd_prestat_get() { return BADF; },
+    fd_prestat_dir_name() { return BADF; },
+    fd_filestat_get(fd, buf) {
+      if (fd > 2) return BADF;
+      const v = new DataView(mem.buffer);
+      for (let i = 0; i < 64; i += 8) v.setBigUint64(buf + i, 0n, true);
+      v.setUint8(buf + 16, CHAR_TYPE);
+      v.setBigUint64(buf + 24, 1n, true);
+      return 0;
+    },
+    path_open() { return NOTCAPABLE; },
+    path_filestat_get() { return NOTCAPABLE; },
+    path_create_directory() { return NOTCAPABLE; },
+    path_unlink_file() { return NOTCAPABLE; },
+    path_remove_directory() { return NOTCAPABLE; },
+    path_rename() { return NOTCAPABLE; },
+    proc_exit(code) {
+      outBuf += wasiOutDec.decode();
+      throw new Error(`loft: store-kernel exited with status ${code}`);
+    },
+    args_sizes_get(argc, size) {
+      const v = new DataView(mem.buffer);
+      v.setUint32(argc, wasiArgs.length, true);
+      v.setUint32(size, wasiArgs.reduce((s, a) => s + enc.encode(a).length + 1, 0), true);
+      return 0;
+    },
+    args_get(argv, buf) {
+      const v = new DataView(mem.buffer);
+      const m = new Uint8Array(mem.buffer);
+      let at = buf;
+      wasiArgs.forEach((a, i) => {
+        v.setUint32(argv + 4 * i, at, true);
+        const b = enc.encode(a);
+        m.set(b, at);
+        m[at + b.length] = 0;
+        at += b.length + 1;
+      });
+      return 0;
+    },
+    environ_sizes_get(c, s) {
+      const v = new DataView(mem.buffer);
+      v.setUint32(c, 0, true);
+      v.setUint32(s, 0, true);
+      return 0;
+    },
+    environ_get() { return 0; },
+    clock_time_get(id, _precision, t) {
+      const ns = id === 0
+        ? BigInt(Date.now()) * 1000000n
+        : BigInt(Math.round((performance.timeOrigin + performance.now()) * 1e6));
+      new DataView(mem.buffer).setBigUint64(t, ns, true);
+      return 0;
+    },
+    clock_res_get(_id, r) {
+      new DataView(mem.buffer).setBigUint64(r, 1000n, true);
+      return 0;
+    },
+    random_get(p, l) {
+      const b = new Uint8Array(l);
+      crypto.getRandomValues(b);
+      new Uint8Array(mem.buffer, p, l).set(b);
+      return 0;
+    },
+    sched_yield() { return 0; },
+    poll_oneoff() { return NOSYS; },
+  }, { get: (t, k) => t[k] || (() => NOSYS) });
+
   const imports = {
+    wasi_snapshot_preview1: wasi,
     loft_io: {
       loft_host_print: (ptr, len) => { outBuf += dec.decode(new Uint8Array(mem.buffer, ptr, len)); },
+      loft_host_time_now_ms: () => Date.now(),
+      loft_host_time_ticks_us: () => performance.now() * 1000,
       loft_host_input_len: () => (inQ.length ? inQ[0].length : 0),
       loft_host_input_copy: (ptr) => { const b = inQ.shift(); if (b) new Uint8Array(mem.buffer, ptr, b.length).set(b); },
       loft_host_output: (/* ptr, len */) => {},               // structured out — unused by this kernel

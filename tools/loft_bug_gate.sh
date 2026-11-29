@@ -121,21 +121,23 @@ else
 fi
 
 echo
-echo "-- a same-named pub fn in two libraries vs the cached cdylib (loft#2180 — status, never a failure)"
-# `basemap::cell_ix` and `routing_kernel::cell_ix` share a name, and a library's auto-built cdylib names
-# that bridge by the view of whichever program built it FIRST: a later program with a different view
-# misses the symbol and runs the function interpreted. Correct either way, only slower — so this reports
-# and never fails. It runs on a FRESH copy each time, because the first builder is the whole question.
+echo "-- a same-named pub fn in two libraries vs the cached cdylib (loft#2180; fixed upstream)"
+# `basemap::cell_ix` and `routing_kernel::cell_ix` share a name; previously a library's auto-built cdylib
+# named that bridge by the view of whichever program built it FIRST, causing a later program with a
+# different view to miss the symbol and fall back to interpreting the function. Fixed upstream in 2026-12:
+# promote to a blocking regression guard on a FRESH copy each time.
 dup="$work/dupname"; cp -r "$here/tools/loft_repro/dupname_bridge" "$dup"
 ( cd "$dup" && "$loft" --lib lib both.loft >/dev/null 2>&1 && "$loft" --lib lib both.loft >/dev/null 2>&1 )
 out4="$(cd "$dup" && "$loft" --lib lib one.loft 2>&1)"
 if ! grep -q '^one: 9 2' <<<"$out4"; then
-  echo "   ⚠ UNKNOWN — the reproducer did not print its answer:"; sed 's/^/     /' <<<"$out4" | tail -3
+  echo "   ⛔ REGRESSION — the reproducer did not print its answer:"; sed 's/^/     /' <<<"$out4" | tail -3
+  bad=$((bad + 1))
 elif grep -q 'function(s) interpreted this run' <<<"$out4"; then
-  echo "   ⏳ still present — one.loft runs alpha::cell interpreted after both.loft built the cdylib"
+  echo "   ⛔ REGRESSION — one.loft ran alpha::cell interpreted after both.loft built the cdylib"
+  bad=$((bad + 1))
 else
-  echo "   ✅ FIXED upstream — the second program dispatches natively. Re-check loft#2180, and the"
-  echo "      cell_ix rename it would have needed can stay un-done."
+  echo "   ✅ still fixed — the second program dispatches natively. (Regression guard; nothing to remove.)"
+  fixed=$((fixed + 1))
 fi
 echo
 
@@ -145,8 +147,8 @@ if [ "$bad" -gt 0 ]; then
   exit 1
 fi
 if [ "$fixed" -gt 0 ]; then
-  echo "$fixed of 2 bugs fixed, plus one contract held. #739's two are regression guards — their"
-  echo "workarounds are gone, so the gate FAILS if either returns. #757 is NOT a bug: we filed it, upstream"
+  echo "$fixed of 3 bugs fixed, plus one contract held. #739's two and #2180 are regression guards —"
+  echo "the gate FAILS if any of them returns. #757 is NOT a bug: we filed it, upstream"
   echo "refuted it, and a field bind writing a container-rooted file is the design. What the probe guards is"
   echo "that a field bind stays DISTINGUISHABLE from a local one — and the next in-place editor written the"
   echo "obvious way, which is exactly how gen_heights acquired it."

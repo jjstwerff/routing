@@ -1027,16 +1027,15 @@ pub fn union_graphs(parts: vector<Graph>) -> Graph {
 // As `build_graph`, but `on_tick` fires every TICK_EVERY ways — the second un-interruptible block of a
 // cold match (PLAN-MATCH splits an 886ms match as build 367 + search 519).
 pub fn build_graph_streamed(ways: vector<Way>, on_tick: fn(integer)) -> Graph { build_graph_impl(ways, on_tick) }
-pub fn build_graph(ways: vector<Way>) -> Graph { build_graph_impl(ways, drop_tick) }
-
-// With barrier nodes applied. This would read better as `build_graph(ways, barriers = [])`, leaving the
-// 40-odd existing call sites untouched — but a `vector` parameter with a `= []` default panics the
-// parser (loft#699, filed with a two-line repro; `wa:clean`). A second entry point costs a name and
-// nothing else.
-pub fn build_graph_barriers(ways: vector<Way>, barriers: vector<Barrier>) -> Graph {
+pub fn build_graph(ways: vector<Way>, barriers: vector<Barrier> = []) -> Graph {
   g = build_graph_impl(ways, drop_tick);
-  apply_barriers(g, barriers);
+  if len(barriers) > 0 { apply_barriers(g, barriers); }
   g
+}
+
+// Alias retained for callers built before `= []` default vector parameters landed (loft#699).
+pub fn build_graph_barriers(ways: vector<Way>, barriers: vector<Barrier>) -> Graph {
+  build_graph(ways, barriers)
 }
 
 // The same for the browser's yielding path — `build_graph` is ~41% of a cold match, so it hands the

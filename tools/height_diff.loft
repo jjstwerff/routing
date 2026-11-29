@@ -23,8 +23,7 @@
 use routing_kernel::(TTile, TRoad, TStep);
 
 fn main() {
-  a: vector<text> = [];
-  for x in arguments() { a += [x]; }
+  a = arguments();
   if len(a) < 2 { println("usage: height_diff <a.roads.store> <b.roads.store>"); return; }
 
   ta: hash<TTile[tkey]> = [];

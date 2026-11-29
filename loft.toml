@@ -3,18 +3,20 @@ name    = "routing"
 version = "0.0.0"
 loft    = ">=0.8"
 
-# All loft deps are provided locally via `--lib lib` at build time (see tools/ scripts):
+# Local pure-loft packages live under `lib/` (passed via `--lib lib` at build time; see tools/ scripts):
 #   lib/routing_kernel — our pure-loft compute
 #   lib/basemap        — the presentation-layer kernel (grid + classifiers + DP)
-#   lib/server, lib/web — vendored from the registry with a one-line compile fix
-#     (`try_recv`/`next` return `text?`, not `text`; see docs/loft-feedback.md).
+#   lib/map_kernel     — browser/session map-matching orchestration
+# External native/wasm packages (`web`, `server`, `imaging`) resolve from the loft registry.
 
 # The GitHub Pages app is the loft-free canvas base-map viewer (PLAN-MAP): `node browser/build-site.mjs`
 # bakes the tile pyramid + inlines the renderer into _site/. It needs no loft build, so there is no
 # [build]/[library] section here. The routing kernels/server (native + wasi) still build via the Makefile.
 
-# `server/server.loft` sits beside a `server` the library: an undeclared `use server;` resolves to
+# `server/server.loft` sits beside `server` the library: an undeclared `use server;` resolves to
 # that file first (the script's own directory outranks `--lib`), so the library's types vanish.
 # A declared dependency is never shadowed by a same-named file inside the package.
 [dependencies]
-server = { path = "lib/server" }
+web     = ">=0.5.0"
+server  = ">=0.8.0"
+imaging = ">=0.5.6"
