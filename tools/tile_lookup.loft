@@ -30,11 +30,11 @@ fn main() {
     buildings = t.buildings;
     if len(areas) > 0 {
       ar = areas[0];
-      if ar { ring0 = len(ar.ring); }
+      if ar != null { ring0 = len(ar.ring); }
     } else {
       if len(buildings) > 0 {
         bl = buildings[0];
-        if bl { ring0 = len(bl.ring); }
+        if bl != null { ring0 = len(bl.ring); }
       }
     }
     println("TILE tkey={t.tkey} ox={t.ox} oy={t.oy} areas={len(areas)} buildings={len(buildings)} lines={len(t.lines)} labels={len(t.labels)} pois={len(t.pois)} ring0={ring0}");
